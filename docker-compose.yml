@@ -37,8 +37,6 @@ x-templates:
       timeout: 3s
       retries: 3
   base-environment: &base-environment
-    # Exercise the selected WordPress version throughout the test run.
-    WORDPRESS_CONFIG_EXTRA: "define( 'WP_AUTO_UPDATE_CORE', false );"
     WORDPRESS_DB_HOST: db
     WORDPRESS_DB_USER: *db-user
     WORDPRESS_DB_PASSWORD: *db-password
@@ -65,6 +63,7 @@ services:
       <<: *base-environment
       WORDPRESS_DB_NAME: wp49_php72
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_AUTO_UPDATE_CORE', false);
         define('WP_HOME', 'http://wpplugin.lcl.organic.ly:8031');
         define('WP_SITEURL', 'http://wpplugin.lcl.organic.ly:8031');
 
@@ -81,6 +80,7 @@ services:
       <<: *base-environment
       WORDPRESS_DB_NAME: wp59_php74
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_AUTO_UPDATE_CORE', false);
         define('WP_HOME', 'http://wpplugin.lcl.organic.ly:8032');
         define('WP_SITEURL', 'http://wpplugin.lcl.organic.ly:8032');
 
@@ -97,6 +97,7 @@ services:
       <<: *base-environment
       WORDPRESS_DB_NAME: wp61_php74
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_AUTO_UPDATE_CORE', false);
         define('WP_HOME', 'http://wpplugin.lcl.organic.ly:8033');
         define('WP_SITEURL', 'http://wpplugin.lcl.organic.ly:8033');
 
@@ -113,6 +114,7 @@ services:
       <<: *base-environment
       WORDPRESS_DB_NAME: wp61_php82
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_AUTO_UPDATE_CORE', false);
         define('WP_HOME', 'http://wpplugin.lcl.organic.ly:8034');
         define('WP_SITEURL', 'http://wpplugin.lcl.organic.ly:8034');
 
