@@ -20,6 +20,7 @@ jobs:
       AWS_REGION: us-west-2
       AWS_BUCKET: empire-wordpress-plugin
       AWS_ACCOUNT: ${{ secrets.AWS_ACCOUNT }}
+      COMPOSER_AUTH: '{}'
       BUILD_NUMBER: ${{ github.event.release.tag_name }}
 
     steps:
@@ -54,11 +55,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Upload plugin to GitHub Release Archive
-        uses: skx/github-action-publish-binaries@master
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: 'build/organic.zip'
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$BUILD_NUMBER" build/organic.zip --clobber
 
       - name: Upload plugin to S3
         run: |
