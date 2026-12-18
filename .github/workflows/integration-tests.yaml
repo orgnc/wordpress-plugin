@@ -21,20 +21,19 @@ jobs:
       ORGANIC_DEMO_SITE_APIKEY: ${{ secrets.ORGANIC_DEMO_SITE_API_KEY }}
       ORGANIC_TEST_USER_EMAIL: ${{ secrets.ORGANIC_TEST_USER_EMAIL }}
       ORGANIC_TEST_USER_PASSWORD: ${{ secrets.ORGANIC_TEST_USER_PASSWORD }}
-      COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+      # These legacy Composer versions cannot parse modern GitHub Actions tokens.
+      COMPOSER_AUTH: '{}'
     steps:
-      - uses: actions/checkout@v3
-      - name: Configure poetry
-        run: curl -sSL https://install.python-poetry.org | python3 - --version 1.4.2
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'poetry'
-      - run: poetry self add poetry-dotenv-plugin
-      - run: poetry install
+      # dev.py only imports Click and PyYAML. Load .env without overriding CI secrets.
+      - name: Install stack runner dependencies
+        run: python -m pip install click==8.1.8 PyYAML==6.0.2 'python-dotenv[cli]==1.0.1'
 
       - name: Cache Composer dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: src/vendor
           key: ${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
@@ -42,9 +41,8 @@ jobs:
       - name: Build the stack
         run: |
           mv .env.ci .env
-          composer config --global github-oauth.github.com ${{ secrets.GITHUB_TOKEN }}
-          poetry run ./dev.py up ${{ matrix.wp_service }}
+          python -m dotenv run --no-override -- python dev.py up ${{ matrix.wp_service }}
 
       - name: Run selenium tests (${{ matrix.wp_service }})
         run: |
-          poetry run ./dev.py run-tests ${{ matrix.wp_service }} --limit_to selenium_test
+          python -m dotenv run --no-override -- python dev.py run-tests ${{ matrix.wp_service }} --limit_to selenium_test

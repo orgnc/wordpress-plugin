@@ -1,5 +1,6 @@
 FROM wordpress:6.1-php7.4 AS builder
-RUN apt update && apt install -y zip
+# WordPress already has ZipArchive. The builder only needs the zip executable.
+RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
 RUN curl -L -o /tmp/base-theme.zip https://downloads.wordpress.org/theme/newspaperss.2.10.0.zip
 RUN curl -L -o /tmp/wpamp-plugin.zip https://downloads.wordpress.org/plugin/amp.2.4.1.zip
 COPY --from=composer/composer:2.5.5-bin /composer /usr/bin/composer
@@ -9,7 +10,10 @@ COPY --from=node:17.9.1 /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 RUN ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 ARG COMPOSER_AUTH
-RUN wp --allow-root package install hellonico/wp-cli-fixtures
+# Fixtures 0.4 supports PHP 7 and 8. Its Picsum provider needs the six-argument
+# Image::imageUrl signature from Faker < 1.20 to load on PHP 8.
+RUN wp --allow-root package install https://github.com/nlemoine/wp-cli-fixtures/archive/refs/tags/0.4.0.zip \
+    && composer --working-dir=/root/.wp-cli/packages require --no-interaction --no-plugins fakerphp/faker:1.19.0
 WORKDIR /app
 
 FROM wordpress:4.9-php7.2 AS wp49-php72
