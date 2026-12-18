@@ -37,6 +37,8 @@ x-templates:
       timeout: 3s
       retries: 3
   base-environment: &base-environment
+    # Exercise the selected WordPress version throughout the test run.
+    WORDPRESS_CONFIG_EXTRA: "define( 'WP_AUTO_UPDATE_CORE', false );"
     WORDPRESS_DB_HOST: db
     WORDPRESS_DB_USER: *db-user
     WORDPRESS_DB_PASSWORD: *db-password

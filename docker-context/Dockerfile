@@ -10,7 +10,7 @@ COPY --from=node:17.9.1 /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 RUN ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 ARG COMPOSER_AUTH
-# 0.4.0 supports both PHP 7.4 and 8.2. The WP-CLI short name is no longer indexed.
+# The PHP 7.4 test targets need the last compatible fixtures release.
 RUN wp --allow-root package install https://github.com/nlemoine/wp-cli-fixtures/archive/refs/tags/0.4.0.zip
 WORKDIR /app
 
@@ -63,7 +63,8 @@ COPY . /tmp/docker-context
 
 FROM wordpress:6.1-php8.2 AS wp61-php82
 COPY --from=wordpress:cli-php8.2 /usr/local/bin/wp /usr/local/bin/wp
-COPY --from=builder /root/.wp-cli /root/.wp-cli
+# The 0.4.0 Picsum provider has an incompatible Faker method signature on PHP 8.
+RUN wp --allow-root package install https://github.com/nlemoine/wp-cli-fixtures/archive/refs/tags/0.5.1.zip
 COPY --from=builder /tmp/base-theme.zip /tmp/base-theme.zip
 COPY --from=builder /tmp/wpamp-plugin.zip /tmp/wpamp-plugin.zip
 COPY apache_port_template.conf /etc/apache2/ports.conf
