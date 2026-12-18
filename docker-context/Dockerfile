@@ -1,5 +1,6 @@
 FROM wordpress:6.1-php7.4 AS builder
-RUN apt update && apt install -y zip
+# WordPress already has ZipArchive. The builder only needs the zip executable.
+RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
 RUN curl -L -o /tmp/base-theme.zip https://downloads.wordpress.org/theme/newspaperss.2.10.0.zip
 RUN curl -L -o /tmp/wpamp-plugin.zip https://downloads.wordpress.org/plugin/amp.2.4.1.zip
 COPY --from=composer/composer:2.5.5-bin /composer /usr/bin/composer
