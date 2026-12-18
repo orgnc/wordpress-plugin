@@ -21,7 +21,8 @@ jobs:
       ORGANIC_DEMO_SITE_APIKEY: ${{ secrets.ORGANIC_DEMO_SITE_API_KEY }}
       ORGANIC_TEST_USER_EMAIL: ${{ secrets.ORGANIC_TEST_USER_EMAIL }}
       ORGANIC_TEST_USER_PASSWORD: ${{ secrets.ORGANIC_TEST_USER_PASSWORD }}
-      COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+      # These legacy Composer versions cannot parse modern GitHub Actions tokens.
+      COMPOSER_AUTH: '{}'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +41,6 @@ jobs:
       - name: Build the stack
         run: |
           mv .env.ci .env
-          composer config --global github-oauth.github.com ${{ secrets.GITHUB_TOKEN }}
           python -m dotenv run --no-override -- python dev.py up ${{ matrix.wp_service }}
 
       - name: Run selenium tests (${{ matrix.wp_service }})
